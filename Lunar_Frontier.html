@@ -1,3 +1,209 @@
-version https://git-lfs.github.com/spec/v1
-oid sha256:213c70c9f57f4dc6d7d5171cf7c2847f21a8ce2f2434e54aead0225d18f015c1
-size 110542475
+<!DOCTYPE html>
+<!--
+  Copyright 2026 ASDFGhost
+
+  Licensed under the Apache License, Version 2.0 (the "License");
+  you may not use this file except in compliance with the License.
+  You may obtain a copy of the License at
+
+      http://www.apache.org/licenses/LICENSE-2.0
+
+  Unless required by applicable law or agreed to in writing, software
+  distributed under the License is distributed on an "AS IS" BASIS,
+  WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+  See the License for the specific language governing permissions and
+  limitations under the License.
+-->
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Lunar Frontier v12 — Full Mass Driver & Regolith Reserve</title>
+<link rel="stylesheet" href="Lunar_Frontier.css">
+</head>
+<body>
+<div id="app">
+<header><div class="headerControls">
+  <div class="brand">LUNAR FRONTIER<small>MOON BASE DESIGN · OPERATIONS · LOGISTICS</small></div>
+  <label class="mini">SITE<select id="siteSelect"><option value="north">North Pole</option><option value="shackleton" selected>South Pole — Shackleton</option><option value="far">Far Side</option><option value="terminator">Terminator Zone</option><option value="mare">Equatorial Mare</option><option value="wall">Crater Wall</option></select></label>
+  <label class="mini">VIEW<select id="layerSelect"><option value="surface">Surface</option><option value="subsurface">Subterranean</option><option value="orbit">Lunar Orbit 🛰</option></select></label>
+  <label class="mini">OVERLAY<select id="overlaySelect"><option value="composite" selected>Composite Resources</option><option value="ice">Water / Ice</option><option value="he3">Helium-3</option><option value="metal">Metals</option><option value="temp">Temperature</option><option value="none">Moon Surface</option></select></label>
+  <label class="mini">START ERA<select id="eraSelect"><option value="landing" selected>Landing Mission</option><option value="shell">Rocket Shell</option><option value="outpost">Lunar Outpost</option><option value="colony">Full Colony</option></select></label>
+  <label class="mini">MAP SIZE<select id="mapSizeSelect" aria-label="Playable map size"><option value="small">Small · legacy</option><option value="medium" selected>Medium · 1.33×</option><option value="large">Large · 1.76×</option><option value="huge">Huge · 2.22×</option></select></label>
+  <label class="mini">RESOURCES<select id="resourceLevel"><option value="low" selected>Low</option><option value="medium">Medium</option><option value="high">High</option></select></label>
+  <button id="restartBtn" class="topbtn">RESTART</button>
+  <button id="terminateBtn" class="topbtn">TERMINATE</button>
+  <button id="musicBtn" class="topbtn">80s SPACE SYNTH</button>
+  <div class="topspacer"></div>
+  </div><div class="headerStatus"><div class="timebox"><div class="r"><span>SIMULATION RATE</span><b id="timeRateLabel">REAL 1×</b></div><input id="timeSlider" type="range" min="0" max="5" step="1" value="0"></div>
+  <div class="chip mission-chip">MISSION DAY<b id="dayTop">1.0</b></div>
+  <div class="chip population-chip"><div class="popline humans"><span class="icon" aria-hidden="true">🧑‍🚀</span><span>HUMANS</span><b id="crewTop">0 / 0</b></div><div class="popline robots"><span class="icon" aria-hidden="true">🤖</span><span>ROBOTS</span><b id="robotsTop">0</b></div></div>
+  </div><span id="pointsTop" class="hidden-top-value">0</span><span id="stormTop" class="hidden-top-value">CALM</span><span id="bankTop" class="hidden-top-value">$45.0M</span>
+</header>
+<main>
+<aside id="left">
+  <section class="panel"><h3>Strategic Resources</h3>
+    <div class="resource-grid">
+      <div class="res he3"><div class="row"><div class="ico">He</div><span>Helium‑3</span></div><b id="he3Val">18.0 kg</b><em id="he3Rate">+0.00 kg/d</em></div>
+      <div class="res reg"><div class="row"><div class="ico">Rg</div><span>Regolith</span></div><b id="regVal">850 t</b><em id="regRate">+0.0 t/d</em></div>
+      <div class="res metal"><div class="row"><div class="ico">Fe</div><span>Metals</span></div><b id="metalVal">280 t</b><em id="metalRate">+0.0 t/d</em></div>
+      <div class="res water"><div class="row"><div class="ico">H₂O</div><span>Water / Ice</span></div><b id="waterVal">160 t</b><em id="waterRate">+0.0 t/d</em></div>
+      <div class="res o2"><div class="row"><div class="ico">O₂</div><span>Oxygen</span></div><b id="o2Val">82 t</b><em id="o2Rate">+0.0 t/d</em></div>
+      <div class="res energy"><div class="row"><div class="ico">⚡</div><span>Stored Energy</span></div><b id="energyVal">0 / 0 MWh</b><em id="energyRate">Solar hubs, starter base + batteries · surplus only</em></div>
+    </div>
+  </section>
+  <section class="panel earth-compact"><h3>Earth Logistics</h3>
+    <div class="earth-bankline"><span class="gold-coin">$</span><b id="bankVal">$45.0M</b><small>Next: <span id="nextSupplyVal">OFF</span></small></div>
+    <div class="earth-order-grid">
+      <select id="earthOrderType"><option value="supplies">Supplies · $2.2M</option><option value="astronauts">4 humans · $4.5M</option><option value="robots">2 robots · $5.0M</option><option value="habitat">Habitat · $8.5M</option><option value="life">Life support · $7.0M</option><option value="greenhouse">Greenhouse · $6.8M</option><option value="solar">Solar array · $4.2M</option><option value="battery">Battery · $3.6M</option><option value="reactor">Thorium reactor · $14.5M</option><option value="storage">Storage · $3.9M</option><option value="robotsFactory">Robot service station · $9.5M</option></select>
+      <select id="earthOrderQty"><option value="1">×1</option><option value="2">×2</option><option value="3">×3</option></select>
+      <button id="earthOrderBtn" class="smallbtn">ORDER</button>
+    </div>
+    <div class="earth-bottom-grid"><div class="price">Cost <b id="earthOrderPrice" style="margin-left:4px">$2.2M</b></div><select id="supplyFrequency"><option value="0">Regular: OFF</option><option value="1">Every 30 d</option><option value="2">Every 15 d</option><option value="3">Every 7 d</option><option value="4">Every 3 d</option><option value="5">Every 1 d</option></select></div>
+    <div class="btnrow compact-earth-row"><button id="returnCrewBtn" class="smallbtn">RETURN 2 HUMANS</button><button id="stormInfoBtn" class="smallbtn">SOLAR-STORM HELP</button></div>
+  </section>
+  <section class="panel"><h3>Construction Menu</h3>
+    <div class="tabs three"><button class="active" data-tab="base">BASE</button><button data-tab="industry">INDUSTRY</button><button data-tab="logistics">LOGISTICS</button></div>
+    <div id="buildList"></div>
+  </section>
+  <section class="panel"><h3>Scenarios & Guided Agendas</h3>
+    <div class="note">Press an agenda to add it to the queue. Then press <b>Execute Queue</b>. The first agenda, <b>Bootstrap Base</b>, always builds its own prerequisites and should work from a fresh landing start.</div>
+    <div class="btnrow"><button class="agenda-btn" data-agenda="bootstrap">Bootstrap Base</button><button class="agenda-btn" data-agenda="resource">Polar Resource Loop</button><button class="agenda-btn" data-agenda="return">Earth Return</button><button class="agenda-btn" data-agenda="explore">Explore Modes</button></div>
+    <div class="btnrow"><button id="executeQueue" class="smallbtn">Execute Queue</button><button id="clearQueue" class="smallbtn">Clear Queue</button></div>
+    <div class="queue" id="agendaList"></div>
+    <div class="note" id="queueStatus">No agenda running.</div>
+  </section>
+  <section class="panel"><h3>Transport & Save</h3>
+    <div class="btnrow"><button id="tunnelMode" class="smallbtn">Tunnel Link</button><button id="railMode" class="smallbtn">Rail / Metro Link</button></div>
+    <div class="btnrow"><button id="pipeMode" class="smallbtn">Life-Support Pipe</button><button id="powerMode" class="smallbtn">Power Cable</button></div>
+    <div class="btnrow"><button id="saveBtn" class="smallbtn">Save Game</button><button id="loadBtn" class="smallbtn">Reload Game</button></div>
+    <div class="note">When the browser supports the File System Access API, Save Game lets you choose a JSON save location on disk. Otherwise it falls back to download/upload.</div>
+  </section>
+</aside>
+<section id="gameWrap">
+  <canvas id="gameCanvas"></canvas>
+  <div id="hud">
+    <div id="mapInfo" class="hudbox"><b>SHACKLETON CRATER // SOUTH POLE</b><span>High ice potential in permanently shadowed zones. Ridges receive prolonged sunlight. Detailed overlays combine realistic cratered terrain with colored scientific resource mapping and local hotspot nodes.</span></div>
+    <div id="selectionBox" class="hudbox"><div id="selName" style="font-size:15px;font-weight:900"></div><div id="selMeta" style="font-size:11px;color:#a1b6ca;margin-top:4px;line-height:1.45"></div><div id="selectionActions"></div></div>
+    <div id="ghostInfo" class="hudbox"></div>
+    <div id="alertStack"></div><button id="flightTracker" type="button" aria-label="Follow incoming or departing Starship" hidden>🚀 INCOMING STARSHIP · TRACK</button>
+  </div>
+
+
+  <div id="surfaceOrbitControls" hidden aria-label="Place station into an orbit on the surface map">
+    <div class="orbit-bar-heading">◌ PLACE LUNAR STATION <button type="button" id="surfaceOrbitClose" aria-label="Close orbit placement">✕</button></div>
+    <div class="orbit-toggle" role="group" aria-label="Orbit shape">
+      <button type="button" id="orbitCircleButton" data-orbit-shape="circular">◯ Circular</button>
+      <button type="button" id="orbitEllipseButton" data-orbit-shape="elliptic">⬭ Elliptic</button>
+    </div>
+    <label>Orbit scale <output id="orbitScaleText">1.32 × Moon radius</output><input id="surfaceOrbitScale" type="range" min="1.2" max="2.2" step="0.05" value="1.35" /></label>
+    <label>Orbit tilt <output id="orbitTiltText">−15°</output><input id="surfaceOrbitTilt" type="range" min="-80" max="80" step="5" value="-15" /></label>
+    <div class="orbit-bar-buttons"><button type="button" id="fitSurfaceOrbit">FIT MOON + ORBIT</button><button type="button" id="surfaceOrbitPlanner">OPEN STATION DESIGN ↗</button></div>
+    <div id="surfaceOrbitHint" aria-live="polite">Choose a shape, then click anywhere on the glowing orbital track to position and construct the core. Cost: 360 regolith · 240 metal · 30 water · 220 MWh.</div>
+  </div>
+  <section id="orbitPlanner" aria-label="Orbital planner: orbit selection and station construction" hidden>
+    <div class="planner-heading"><div><b>✦ ORBITAL OPERATIONS</b><span>Destinations / station construction · lunar surface persists underneath</span></div><button id="orbitPlannerClose" type="button" aria-label="Close orbital planner and return to lunar surface">✕ ESC · SURFACE</button></div>
+    <div class="planner-layout">
+      <div class="planner-column planner-routes">
+        <h3>01 / ORBIT &amp; TRANSFER SELECTION</h3>
+        <p class="planner-intro">Choose an orbital route. Only Low Lunar Orbit has implemented logistics in this version; the other destinations are selectable planning previews.</p>
+        <div class="orbit-route-list">
+          <button type="button" data-orbit="lunar"><strong>◉ Low Lunar Orbit</strong><span>ACTIVE · short Moon transfer / station servicing</span></button>
+          <button type="button" data-orbit="polar"><strong>◌ Polar Lunar Orbit</strong><span>PREVIEW · global coverage / changing visibility</span></button>
+          <button type="button" data-orbit="l1"><strong>◇ Earth–Moon L1</strong><span>PREVIEW · staging between Earth and Moon</span></button>
+          <button type="button" data-orbit="l2"><strong>◇ Earth–Moon L2</strong><span>PREVIEW · far-side relay / halo orbit</span></button>
+          <button type="button" data-orbit="earthcycler"><strong>↻ Earth–Moon Cycler</strong><span>PREVIEW · animated cycler families</span></button>
+          <button type="button" data-orbit="marscycler"><strong>↗ Earth–Mars Cycler</strong><span>PREVIEW · heliocentric transfer / future</span></button>
+        </div>
+
+        <div class="route-plot-panel">
+          <div class="route-plot-heading"><b>ANIMATED EARTH–MOON TRAJECTORY</b><label for="orbitPlotFrame">FRAME <select id="orbitPlotFrame"><option value="rotating">Rotating</option><option value="inertial">Inertial</option></select></label></div>
+          <canvas id="orbitPlot" role="img" aria-label="Animated schematic showing Earth and Moon, selected orbit and moving vehicle markers"></canvas>
+          <div id="orbitPlotCaption" class="route-plot-caption">Schematic preview · not a numerical orbital propagator.</div>
+        </div>
+        <div class="planner-route-detail"><b id="orbitRouteTitle">Low Lunar Orbit</b><p id="orbitRouteFacts"></p><p id="orbitRouteBonus"></p><div id="orbitRouteWarning"></div></div>
+        <div class="planner-map-note">Underlay: your actual lunar map, deposits, buildings and rovers are unchanged. <strong>Esc</strong> returns to the surface without resetting the simulation. The station's physical orbit is chosen on the normal surface map.</div>
+      </div>
+      <div class="planner-column planner-station">
+        <h3>02 / STATION ASSEMBLY MAP</h3>
+        <div class="station-meta"><b id="plannerStationState">STATION NOT BUILT</b><span id="plannerStationCounts">0 modules</span></div>
+        <div class="station-diagram"><img id="plannerStationImage" alt="Existing lunar station model, overlaid with clickable module locations"/>
+           <button class="station-slot core" type="button" data-station-module="core"><strong>● STATION CORE</strong><span class="slot-count">0 built</span></button>
+           <button class="station-slot habitat" type="button" data-station-module="habitat"><strong>◉ HABITAT RING</strong><span class="slot-count">0 built</span></button>
+           <button class="station-slot life" type="button" data-station-module="life"><strong>✚ LIFE SUPPORT</strong><span class="slot-count">0 built</span></button>
+           <button class="station-slot dock" type="button" data-station-module="dock"><strong>⚙ SPACE DOCK</strong><span class="slot-count">0 built</span></button>
+        </div>
+        <div class="planner-module-details"><b id="plannerModuleTitle">Station core</b><p id="plannerModuleDetails">Select a module to display cost and construction controls.</p></div>
+        <div class="planner-actions"><button type="button" class="planner-operation" id="plannerBuildMoon">BUILD FROM MOON</button><button type="button" class="planner-operation" id="plannerOrderEarth">ORDER FROM EARTH</button><button type="button" class="planner-operation" id="plannerSendMetal">SEND 40 t METAL</button><button type="button" class="planner-operation" id="plannerSendCrew">TRANSFER 2 CREW</button><button type="button" class="planner-operation span-two" id="plannerBuildShip">BUILD LONG-RANGE SHIP · 2 ASTRONAUTS</button></div>
+        <div class="planner-disclaimer">Stylized station module layout. The selected Earth–Moon trajectory previews are animated illustrations, not solved spacecraft trajectories. Place the real station on the normal Moon map using Base → Lunar Orbital Station; Low Lunar Orbit is the only route with implemented logistics.</div>
+      </div>
+    </div>
+  </section>
+  <div id="terminatedOverlay">SIMULATION TERMINATED</div>
+</section>
+<aside id="right">
+  <section class="panel"><h3>Base Systems</h3>
+    <div class="barrow"><div class="label"><span>POWER</span><span id="powerText">0 / 0 MW</span></div><div class="bar"><div id="powerBarInner"></div></div></div>
+    <div class="barrow"><div class="label"><span>STORED ENERGY · BUFFERS + BATTERIES</span><span id="batteryText">0 / 0 MWh</span></div><div class="bar"><div id="batteryBarInner" style="background:linear-gradient(90deg,#bb9e31,#f5de70);width:0%"></div></div></div>
+    <div class="barrow"><div class="label"><span>ORBITAL POWER (SIMPLIFIED RELAY)</span><span id="orbitPowerText">Not built</span></div></div>
+    <div class="barrow"><div class="label"><span>LIFE SUPPORT</span><span id="lifeText">STANDBY</span></div><div class="bar"><div id="lifeBarInner" style="background:linear-gradient(90deg,#40b87b,#9ef6cb);width:100%"></div></div></div>
+    <div class="barrow"><div class="label"><span>STORAGE</span><span id="storageText">—</span></div><div class="bar"><div id="storageBarInner" style="background:linear-gradient(90deg,#c58b38,#ffd67b);width:10%"></div></div></div>
+    <table class="metric-table">
+      <tr><td>O₂ demand</td><td id="o2Demand">0 t/d</td></tr>
+      <tr><td>O₂ production</td><td id="o2Prod">0 t/d</td></tr>
+      <tr><td>Food reserve</td><td id="foodCount">0 t</td></tr>
+      <tr><td>Humans / Robots</td><td id="popSummary">0 / 0</td></tr>
+      <tr><td>Robot fleet</td><td id="robotCount">0</td></tr><tr><td>Rover charging</td><td id="robotPowerText">0 MW</td></tr>
+      <tr><td>Crew outside</td><td id="crewFieldCount">0</td></tr>
+      <tr><td>Tunnel length</td><td id="tunnelLen">0 m</td></tr>
+      <tr><td>Rail / band length</td><td id="railLen">0 m</td></tr>
+      <tr><td>Mass driver</td><td id="driverStage">Not built</td></tr>
+      <tr><td>Earth cargo capacity</td><td id="cargoCap">0 kg/d</td></tr>
+      <tr><td>Mission points</td><td id="pointsMetric">0</td></tr>
+      <tr><td>Space weather</td><td id="stormMetric">CALM</td></tr>
+    </table>
+  </section>
+  <section class="panel"><h3>History Plots</h3>
+    <div class="plots">
+      <div class="plotcard"><b>Power Balance</b><canvas class="spark" id="plotPower" width="320" height="52"></canvas></div>
+      <div class="plotcard"><b>O₂ Margin</b><canvas class="spark" id="plotO2" width="320" height="52"></canvas></div>
+      <div class="plotcard"><b>Robots & Crew</b><canvas class="spark" id="plotPop" width="320" height="52"></canvas></div>
+      <div class="plotcard"><b>Water + He‑3 Stocks</b><canvas class="spark" id="plotStocks" width="320" height="52"></canvas></div>
+    </div>
+  </section>
+  <section class="panel"><h3>Resource Overlay Legend</h3>
+    <div class="legend-list">
+      <div class="legend-item"><span class="mark" style="background:var(--ice)"></span><svg class="svgico" viewBox="0 0 24 24"><path fill="var(--ice)" d="M12 2l4.5 7.5L12 22 7.5 9.5z"/></svg>Water / Ice Hotspots</div>
+      <div class="legend-item"><span class="mark" style="background:var(--he3)"></span><svg class="svgico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8" fill="var(--he3)"/><circle cx="9" cy="10" r="1.6" fill="#fff"/><circle cx="14.5" cy="8.5" r="1.2" fill="#fff"/><circle cx="14" cy="14.5" r="1.5" fill="#fff"/></svg>Helium‑3 Rich Regolith</div>
+      <div class="legend-item"><span class="mark" style="background:var(--metal)"></span><svg class="svgico" viewBox="0 0 24 24"><path fill="var(--metal)" d="M4 7l8-4 8 4v10l-8 4-8-4z"/></svg>Basic Metals</div>
+      <div class="legend-item"><span class="mark" style="background:var(--temp)"></span><svg class="svgico" viewBox="0 0 24 24"><path fill="var(--temp)" d="M10 4a2 2 0 114 0v7.3a4.5 4.5 0 11-4 0V4z"/></svg>Temperature Fields</div>
+    </div>
+    <div class="note">Hotspot markers are opaque filled circles. Localized resource peaks can be mined by putting rigs near them and sending rover robots along rough-surface paths.</div>
+  </section>
+  <section class="panel"><h3>Earth Transfer / Stored Energy</h3>
+    <canvas id="orbitCanvas" aria-label="Clickable lunar orbital construction map"></canvas>
+    <div class="btnrow"><button id="calcTrajectory" class="smallbtn">Calculate</button><button id="sendCargo" class="smallbtn">Launch He‑3</button></div><label class="mini transfer-label">CAPSULE DESTINATION <select id="cargoDestination"><option value="earth">Earth sale</option><option value="orbit">Lunar orbital station</option></select></label>
+    <div class="note"><b id="trajectoryTitle">No transfer queued.</b><br><span id="trajectoryText">Build a three-stage mass driver, preserve surplus power and store 130 MWh in charged energy buffers or batteries to launch export cargo.</span></div>
+  </section>
+  <section class="panel" id="orbitalPanel"><h3>🛰 Lunar Orbital Station — Orbit Only &amp; Spacedock</h3><button class="smallbtn" id="openOrbitalPlanner" style="width:100%;margin-bottom:9px;border-color:#8ddaff;background:#214261">OPEN ORBITAL PLANNER · ORBITS &amp; MODULES ↗</button>
+    <div class="orbital-preview"><img id="orbitalArt" alt="Modular lunar orbital station"/><span id="orbitalBanner">No station in orbit</span></div>
+    <div class="orbital-grid"><div class="orbital-stat">MODULES<b id="orbModules">0</b></div><div class="orbital-stat">CREW / CAPACITY<b id="orbCrew">0 / 0</b></div><div class="orbital-stat">ORBIT METAL<b id="orbMetal">0 t</b></div><div class="orbital-stat">ORBIT HE‑3<b id="orbHe3">0 kg</b></div><div class="orbital-stat">SPACEDOCKS<b id="orbDocks">0</b></div><div class="orbital-stat">DEEP-SPACE SHIPS<b id="orbShips">0</b></div></div>
+    <label class="mini">MODULE <select id="orbitModule"><option value="core">Station core</option><option value="habitat">Habitat ring (+4 crew)</option><option value="life">Orbital life support</option><option value="dock">Space dock</option></select></label>
+    <div class="button-grid"><button class="smallbtn" id="orbitMoonBuild">BUILD FROM MOON</button><button class="smallbtn" id="orbitEarthOrder">ORDER FROM EARTH</button><button class="smallbtn" id="orbitMetalCargo">SEND 40 t METALS</button><button class="smallbtn" id="orbitTransferCrew">TRANSFER 2 CREW</button><button class="smallbtn wide" id="orbitBuildShip">BUILD LONG-RANGE SHIP · 2 ASTRONAUTS</button></div>
+    <div class="note" id="orbitalStatus">Open the orbital planner to select Low Lunar Orbit and place the station core. Orbital core costs 10× habitat materials and 220 MWh. The station has a continuous power load modeled as a simplified lunar energy relay. Build the core, habitat, life support, and space dock. Orbital shipments and deep-space missions earn points only on arrival/completion.</div>
+  </section>
+</aside>
+</main>
+<footer>
+  <span><span class="key">LMB</span> place / select</span><span><span class="key">Wheel</span> zoom</span><span><span class="key">MMB</span> pan</span><span><span class="key">T</span> tunnel</span><span><span class="key">R</span> rail</span><span><span class="key">P</span> life pipe</span><span><span class="key">AUTO</span> transport bands</span><span><span class="key">DEL</span> demolish selected</span><span><span class="key">ESC</span> close orbit / cancel build</span>
+  <span><span class="key">2 FINGERS</span> pan · pinch zoom</span><span id="msg">Select a building card to construct. ESC cancels construction. Choose Base → Lunar Orbital Station, then click a circular/elliptic orbit on the surface map. Site, era and resource settings apply only after RESTART.</span>
+</footer>
+</div>
+
+<script src="Lunar_Frontier_assets.js"></script>
+
+
+
+
+<script src="Lunar_Frontier.js"></script>
+</body></html>
